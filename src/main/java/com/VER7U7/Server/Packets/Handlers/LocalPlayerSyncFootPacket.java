@@ -10,14 +10,14 @@ import com.VER7U7.UnityPhysics.JUPP.JUPPController;
 
 import static com.VER7U7.Server.Packets.Factory.PacketConstants.*;
 
-public class LocalPlayerSyncPacket implements PacketFunction{
+public class LocalPlayerSyncFootPacket implements PacketFunction{
 
     private JailPools jailPools;
     private JUPPController physicsController;
 
     @Override
     public void process(short playerID, NetworkPacket networkPacket) {
-        IncomingLocalInputSync syncPacket = new IncomingLocalInputSync();
+        IncomingLocalFootInputSync syncPacket = new IncomingLocalFootInputSync();
         syncPacket.Deserialize(networkPacket);
 
         JailPlayer player = jailPools.playersPool.get(playerID);
@@ -31,11 +31,11 @@ public class LocalPlayerSyncPacket implements PacketFunction{
         if (System.nanoTime() - player.nsLastLocalPlayerSyncTime <= JailConstants.NS_PER_SYNC_RATE)
             return;
 
-        if (syncPacket.tick <= player.localInputSyncTick)
+        if (syncPacket.tick <= player.lastFootInputSyncTick)
             return;
 
         if (physicsController.inputClientSync(syncPacket, player)) {
-            player.localInputSyncTick = syncPacket.tick;
+            player.lastFootInputSyncTick = syncPacket.tick;
             player.nsLastLocalPlayerSyncTime = System.nanoTime();
         }
     }
